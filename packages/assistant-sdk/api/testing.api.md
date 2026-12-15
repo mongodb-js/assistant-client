@@ -471,6 +471,10 @@ const CreateResponseRequestBodySchema: z.ZodObject<{
             url: z.ZodOptional<z.ZodArray<z.ZodString>>;
             source_type: z.ZodOptional<z.ZodArray<z.ZodString>>;
         }, z.core.$strict>>;
+        ask_user: z.ZodOptional<z.ZodObject<{
+            option_descriptions: z.ZodOptional<z.ZodBoolean>;
+            something_else: z.ZodOptional<z.ZodBoolean>;
+        }, z.core.$strict>>;
     }, z.core.$strip>>;
     max_output_tokens: z.ZodOptional<z.ZodNumber>;
     user: z.ZodOptional<z.ZodString>;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ASK_USER_TOOL_NAME } from "./askUser.js";
 
 export const MAX_INPUT_ITEMS = 50;
 export const MAX_TOOLS = 30;
@@ -22,6 +23,7 @@ export const SKILL_TOOL_NAME = "skill";
 /** Tool names clients cannot define, because the server owns them. */
 export const RESERVED_TOOL_NAMES: readonly string[] = [
   SKILL_TOOL_NAME,
+  ASK_USER_TOOL_NAME,
   "search_content",
   "fetch_page",
   "legacy_content_search",
@@ -250,7 +252,21 @@ export const CreateResponseRequestBodySchema = z
       })
       .optional(),
     internal_tools: z
-      .object({ search_content: SearchContentFiltersSchema.optional() })
+      .object({
+        search_content: SearchContentFiltersSchema.optional(),
+        /** Opts in to `ask_user`. Models without support ignore it. */
+        ask_user: z
+          .strictObject({
+            /** Whether each option has a short description. Defaults to true. */
+            option_descriptions: z.boolean().optional(),
+            /**
+              Whether choice questions accept a "Something else" free-text
+              answer. Defaults to true.
+             */
+            something_else: z.boolean().optional(),
+          })
+          .optional(),
+      })
       .optional(),
     max_output_tokens: z.number().int().min(1).optional(),
     user: z.string().optional(),

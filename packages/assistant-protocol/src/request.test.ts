@@ -13,6 +13,52 @@ const BASE_BODY = {
 } as const;
 
 describe("CreateResponseRequestBodySchema", () => {
+  it("accepts the ask_user opt-in and its settings, and rejects other options", () => {
+    expect(
+      CreateResponseRequestBodySchema.safeParse({
+        ...BASE_BODY,
+        internal_tools: { ask_user: {} },
+      }).success
+    ).toBe(true);
+    expect(
+      CreateResponseRequestBodySchema.safeParse({
+        ...BASE_BODY,
+        internal_tools: {
+          ask_user: { option_descriptions: false, something_else: false },
+        },
+      }).success
+    ).toBe(true);
+    expect(
+      CreateResponseRequestBodySchema.safeParse({
+        ...BASE_BODY,
+        internal_tools: { ask_user: { max_questions: 5 } },
+      }).success
+    ).toBe(false);
+  });
+
+  it("accepts a replayed ask_user call with its answers", () => {
+    expect(
+      CreateResponseRequestBodySchema.safeParse({
+        ...BASE_BODY,
+        store: false,
+        input: [
+          { role: "user", content: "Help me connect" },
+          {
+            type: "function_call",
+            call_id: "call_ask",
+            name: "ask_user",
+            arguments: "{}",
+          },
+          {
+            type: "function_call_output",
+            call_id: "call_ask",
+            output: '{"dismissed":true}',
+          },
+        ],
+      }).success
+    ).toBe(true);
+  });
+
   it("accepts a minimal request", () => {
     expect(CreateResponseRequestBodySchema.safeParse(BASE_BODY).success).toBe(
       true
