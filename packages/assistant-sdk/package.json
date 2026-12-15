@@ -1,0 +1,99 @@
+{
+  "name": "@mongodb-js/assistant-sdk",
+  "version": "0.1.1",
+  "description": "Headless client SDK for the MongoDB Assistant.",
+  "author": "MongoDB, Inc.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "24",
+    "npm": "11"
+  },
+  "keywords": [
+    "mongodb",
+    "assistant",
+    "sdk"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mongodb-js/assistant-client.git",
+    "directory": "packages/assistant-sdk"
+  },
+  "homepage": "https://github.com/mongodb-js/assistant-client/tree/main/packages/assistant-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/mongodb-js/assistant-client/issues"
+  },
+  "type": "module",
+  "files": [
+    "build",
+    "README.md"
+  ],
+  "types": "./build/index.d.mts",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./build/index.d.mts",
+        "default": "./build/index.mjs"
+      },
+      "require": {
+        "types": "./build/index.d.cts",
+        "default": "./build/index.cjs"
+      }
+    },
+    "./mcp": {
+      "import": {
+        "types": "./build/fromMcpClient.d.mts",
+        "default": "./build/fromMcpClient.mjs"
+      },
+      "require": {
+        "types": "./build/fromMcpClient.d.cts",
+        "default": "./build/fromMcpClient.cjs"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./build/testing/index.d.mts",
+        "default": "./build/testing/index.mjs"
+      },
+      "require": {
+        "types": "./build/testing/index.d.cts",
+        "default": "./build/testing/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "clean": "rm -rf build",
+    "prebuild": "node scripts/writeVersion.mjs",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint ./src --ext ts --report-unused-disable-directives",
+    "lint:fix": "npm run lint -- --fix && prettier ./src --check --write",
+    "test": "vitest run --typecheck",
+    "test:watch": "vitest --typecheck",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "zod": "^4.6.6"
+  },
+  "peerDependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0"
+  },
+  "peerDependenciesMeta": {
+    "@modelcontextprotocol/sdk": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "@mongodb-js/assistant-protocol": "*",
+    "@size-limit/file": "^14.3.0",
+    "size-limit": "^14.3.0",
+    "tsdown": "^0.23.7",
+    "typescript": "^5",
+    "vitest": "^5.0.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

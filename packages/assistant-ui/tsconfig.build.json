@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/*.test-d.tsx",
+    "src/testUtils.tsx",
+    "src/testEnv.d.ts"
+  ]
+}

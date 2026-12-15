@@ -1,0 +1,14 @@
+name: Set up Node.js and npm
+description: Installs the pinned Node.js and npm versions shared across this repo's GitHub Actions workflows.
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 #v4
+      with:
+        node-version: 24.23.0
+        cache: npm
+
+    - name: Install npm@11.19.1
+      shell: bash
+      run: npm install -g npm@11.19.1

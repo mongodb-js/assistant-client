@@ -1,0 +1,14 @@
+[
+  {
+    "name": "ESM",
+    "path": "build/**/*.mjs",
+    "gzip": false,
+    "limit": "50 kB"
+  },
+  {
+    "name": "CJS",
+    "path": "build/**/*.cjs",
+    "gzip": false,
+    "limit": "50 kB"
+  }
+]
