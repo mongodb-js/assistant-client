@@ -1,5 +1,6 @@
 node_modules/
 build/
+*.tsbuildinfo
 *.tgz
 sbom.cdx.json
 test-results/

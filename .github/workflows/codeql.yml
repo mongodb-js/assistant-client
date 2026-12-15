@@ -1,0 +1,57 @@
+name: CodeQL
+
+# The release workflow calls this on every push to main, so every released commit has an analysis.
+# The weekly run catches alerts from new queries while the mirror has no pushes, before they block a release.
+on:
+  workflow_call:
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language:
+          - actions
+          - javascript-typescript
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+          # Scans the code the packages ship. Releases block on any open alert, so tests and the dev-only apps stay out.
+          config: |
+            paths-ignore:
+              - "**/*.test.ts"
+              - "**/*.test.tsx"
+              - "**/*.test-d.ts"
+              - "**/*.test-d.tsx"
+              - "**/*.test.mts"
+              - "**/testUtils.ts"
+              - "**/testUtils.tsx"
+              - packages/assistant-ui/benchmark
+              - packages/assistant-ui/e2e
+              - packages/assistant-ui/playground
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          category: /language:${{ matrix.language }}

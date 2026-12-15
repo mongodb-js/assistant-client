@@ -1,0 +1,146 @@
+name: Release
+
+# Publishes package versions that aren't on npm yet, with provenance, then tags and releases them here.
+# Manual runs only build and run `npm publish --dry-run`.
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Adds pipefail to the default `bash -e`.
+defaults:
+  run:
+    shell: bash
+
+env:
+  RELEASE_ARTIFACT: release
+
+jobs:
+  codeql:
+    uses: ./.github/workflows/codeql.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.select.outputs.packages }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # Selecting packages compares versions with the previous sync.
+          fetch-depth: 2
+
+      - name: Set up Node.js and npm
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit and type tests
+        run: npm test
+
+      - name: Smoke test packed packages
+        run: npm run smoke
+
+      - name: Select packages to release
+        id: select
+        run: node .github/scripts/release.mts select
+
+      - name: Pack, and write release notes and SBOMs
+        if: steps.select.outputs.packages != ''
+        env:
+          PACKAGES: ${{ steps.select.outputs.packages }}
+        run: node .github/scripts/release.mts pack
+
+      - name: Publish dry run
+        if: github.event_name == 'workflow_dispatch' && steps.select.outputs.packages != ''
+        run: node .github/scripts/release.mts dry-run
+
+      - name: Upload release files
+        if: github.event_name == 'push' && steps.select.outputs.packages != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: ${{ runner.temp }}/${{ env.RELEASE_ARTIFACT }}
+          if-no-files-found: error
+          retention-days: 30
+
+  # Checks this commit's alerts before a reviewer is asked to approve the release.
+  code-scanning:
+    needs: [build, codeql]
+    if: github.event_name == 'push' && needs.build.outputs.packages != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js and npm
+        uses: ./.github/actions/setup-node-npm
+        with:
+          npm-cache: false
+
+      - name: Block on alerts at this commit that aren't dismissed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/code-scanning.mts
+
+  # Runs no npm install or package code: it publishes the tarballs the build job packed.
+  publish:
+    needs: [build, code-scanning]
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    # One publish at a time. Only this job waits, so later pushes still build and run CodeQL while a release awaits approval.
+    # `queue: max` keeps every waiting release. By default, a newer one cancels the one waiting.
+    concurrency:
+      group: release-publish
+      queue: max
+    permissions:
+      contents: write
+      id-token: write
+      security-events: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js and npm
+        uses: ./.github/actions/setup-node-npm
+        with:
+          npm-cache: false
+
+      # Alerts can change while this job waits for approval.
+      - name: Block on alerts at this commit that aren't dismissed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/code-scanning.mts
+
+      - name: Download release files
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ env.RELEASE_ARTIFACT }}
+          path: ${{ runner.temp }}/${{ env.RELEASE_ARTIFACT }}
+
+      # Skips versions already on npm and releases that exist, so a failed run can be re-run.
+      # Never moves a dist-tag back to an older version, such as when re-running an old run.
+      - name: Publish, tag, and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release.mts publish

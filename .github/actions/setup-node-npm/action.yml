@@ -1,5 +1,9 @@
 name: Set up Node.js and npm
 description: Installs the pinned Node.js and npm versions shared across this repo's GitHub Actions workflows.
+inputs:
+  npm-cache:
+    description: Whether to restore and save the npm cache.
+    default: "true"
 runs:
   using: composite
   steps:
@@ -7,7 +11,7 @@ runs:
       uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 #v4
       with:
         node-version: 24.23.0
-        cache: npm
+        cache: ${{ inputs.npm-cache == 'true' && 'npm' || '' }}
 
     - name: Install npm@11.19.1
       shell: bash

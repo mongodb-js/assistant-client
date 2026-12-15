@@ -15,9 +15,11 @@
     "size": "npm run size --workspaces --if-present",
     "api-report": "node scripts/assistant-api-report.mts",
     "smoke": "node scripts/smoke-test-assistant-packages.mts",
-    "knip": "knip --include unlisted,unresolved"
+    "knip": "knip --include unlisted,unresolved",
+    "sbom:generate": "./sbom/generate.sh"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "^7.0.1",
     "@microsoft/api-extractor": "^7.60.2",
     "@stylistic/eslint-plugin-js": "^1.7.0",
     "@typescript-eslint/eslint-plugin": "^5.62.0",
