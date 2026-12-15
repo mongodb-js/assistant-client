@@ -183,6 +183,7 @@ const ResponseMetadataSchema = z
     trace_tool_arguments: z.enum(["include", "omit"]),
     analytics_id: MetadataValueSchema,
     // Need allowlisting so they survive store: false.
+    auid: MetadataValueSchema,
     org_id: MetadataValueSchema,
     project_id: MetadataValueSchema,
     surface: MetadataValueSchema,
@@ -195,7 +196,9 @@ const ResponseMetadataSchema = z
   .refine(
     (metadata) => RESERVED_METADATA_KEYS.every((key) => !(key in metadata)),
     {
-      message: `metadata cannot contain the reserved key '${RESERVED_METADATA_KEYS.join("', '")}'`,
+      message: `metadata cannot contain the reserved key '${RESERVED_METADATA_KEYS.join(
+        "', '"
+      )}'`,
     }
   );
 

@@ -454,6 +454,7 @@ const CreateResponseRequestBodySchema: z.ZodObject<{
             omit: "omit";
         }>>;
         analytics_id: z.ZodOptional<z.ZodString>;
+        auid: z.ZodOptional<z.ZodString>;
         org_id: z.ZodOptional<z.ZodString>;
         project_id: z.ZodOptional<z.ZodString>;
         surface: z.ZodOptional<z.ZodString>;
