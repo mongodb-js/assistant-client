@@ -1,6 +1,6 @@
 {
   "name": "@mongodb-js/assistant-sdk",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Headless client SDK for the MongoDB Assistant.",
   "author": "MongoDB, Inc.",
   "license": "UNLICENSED",
