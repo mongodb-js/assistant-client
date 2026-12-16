@@ -174,6 +174,12 @@ describe("createAssistantClient", () => {
       "include",
       "https://knowledge-qa.mongodb.com/api/v1/responses",
     ],
+    [
+      "https://knowledge-qa.mongodb.com/api/v1///",
+      false,
+      "omit",
+      "https://knowledge-qa.mongodb.com/api/v1/responses",
+    ],
   ])(
     "sends to %s with store %s using %s credentials",
     async (baseUrl, store, credentials, url) => {

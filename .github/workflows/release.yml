@@ -77,10 +77,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  # Checks this commit's alerts before a reviewer is asked to approve the release.
+  # Runs on every sync, so alerts surface before a release waits on them, and before a reviewer is asked to approve one.
   code-scanning:
     needs: [build, codeql]
-    if: github.event_name == 'push' && needs.build.outputs.packages != ''
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -104,6 +104,7 @@ jobs:
   # Runs no npm install or package code: it publishes the tarballs the build job packed.
   publish:
     needs: [build, code-scanning]
+    if: github.event_name == 'push' && needs.build.outputs.packages != ''
     runs-on: ubuntu-latest
     environment: npm-publish
     # One publish at a time. Only this job waits, so later pushes still build and run CodeQL while a release awaits approval.

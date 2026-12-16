@@ -385,7 +385,7 @@ const LIVE_SERVICES: ReleaseServices = {
   // The registry's CDN caches package data for 5 minutes, so a unique query string reads it fresh after a publish.
   packument: (name) =>
     fetchJson<Packument>(
-      `${REGISTRY_URL}/${name.replace("/", "%2f")}?fresh=${Date.now()}`
+      `${REGISTRY_URL}/${name.replaceAll("/", "%2f")}?fresh=${Date.now()}`
     ),
   async attestations(url) {
     const attestations = await fetchJson<Attestations>(url);

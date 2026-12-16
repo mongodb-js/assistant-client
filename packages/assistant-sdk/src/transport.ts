@@ -24,9 +24,14 @@ import { SDK_PACKAGE_NAME, SDK_VERSION } from "./version.js";
 
 const KNOWLEDGE_SERVICE_BASE_URL = "https://knowledge.mongodb.com/api/v1";
 const ASSISTANT_CLIENT = `${SDK_PACKAGE_NAME}@${SDK_VERSION}`;
-const TRAILING_SLASH_RE = /\/+$/;
 const CONTENT_TYPE_HEADER = "Content-Type";
 const JSON_CONTENT_TYPE = "application/json";
+
+function trimTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end--;
+  return url.slice(0, end);
+}
 
 /**
   Other surfaces send the current page, read per request so single-page
@@ -87,10 +92,7 @@ export function createTransport({
   }
   const fetchFn = fetchImpl;
   const getRoot = () =>
-    (typeof baseUrl === "function" ? baseUrl() : baseUrl).replace(
-      TRAILING_SLASH_RE,
-      ""
-    );
+    trimTrailingSlashes(typeof baseUrl === "function" ? baseUrl() : baseUrl);
 
   async function makeHeaders({
     requestId,
