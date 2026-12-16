@@ -453,7 +453,7 @@ describe("AssistantChat", () => {
       });
     }
 
-    it("offers the link and reports its click to the host as a tool link", async () => {
+    it("offers the link without its description and reports its click to the host as a tool link", async () => {
       const onNavigate = vi.fn(() => true);
       const { events } = renderNavigation({
         onNavigate,
@@ -469,8 +469,8 @@ describe("AssistantChat", () => {
       const link = await screen.findByRole("link", { name: "Billing" });
 
       expect(
-        screen.getByText("Invoices and payment methods")
-      ).toBeInTheDocument();
+        screen.queryByText("Invoices and payment methods")
+      ).not.toBeInTheDocument();
       expect(
         screen.queryByRole("article", { name: NAVIGATE_CARD })
       ).not.toBeInTheDocument();

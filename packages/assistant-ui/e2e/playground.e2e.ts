@@ -118,7 +118,7 @@ test("offers a page through the navigation tool", async ({ page }) => {
 
   const link = page.getByRole("link", { name: "Billing" });
   await expect(page.getByText("Billing is one click away")).toBeVisible();
-  await expect(page.getByText("Invoices and payment methods")).toBeVisible();
+  await expect(page.getByText("Invoices and payment methods")).toBeHidden();
   await link.click();
 
   await expect(

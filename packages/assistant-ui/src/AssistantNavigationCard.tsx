@@ -74,9 +74,6 @@ export function AssistantNavigationCard<Metadata>(
     return (
       <div role="group" aria-label={output.title} style={GROUP_STYLE}>
         <SafeLink href={output.url}>{output.title}</SafeLink>
-        {output.description ? (
-          <Description>{output.description}</Description>
-        ) : null}
       </div>
     );
   }
