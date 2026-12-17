@@ -126,19 +126,13 @@ export type AssistantEvent = AssistantEventContext & AssistantEventPayload;
 
 // @public (undocumented)
 export interface AssistantEventContext {
-    // (undocumented)
     readonly entrypoint: string;
     readonly org_id?: string;
     readonly project_id?: string;
-    // (undocumented)
     readonly request_id?: string;
-    // (undocumented)
     readonly response_id?: string;
-    // (undocumented)
     readonly sdk_version: string;
-    // (undocumented)
     readonly surface: Surface;
-    // (undocumented)
     readonly thread_id?: string;
     readonly timestamp: string;
 }
@@ -310,9 +304,7 @@ export type AssistantUiEventPayload = {
     readonly promotion_id: string;
     readonly promotion_type: string;
     readonly topic?: string;
-} |
-/** The host owns the drawer or modal, so it tracks these. */
-    {
+} | {
     readonly name: "Assistant Opened";
     readonly is_open_by_default: boolean;
 } | {
