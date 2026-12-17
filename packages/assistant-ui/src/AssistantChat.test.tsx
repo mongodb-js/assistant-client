@@ -1419,18 +1419,21 @@ describe("AssistantChat", () => {
   });
 
   it("hides follow-ups once the conversation is full", async () => {
-    const { assistant } = renderWithAssistant({
-      ui: (assistant) => <AssistantChat assistant={assistant} />,
+    const { assistant } = createMockAssistant({
       privacy: { store: true },
       respond: () => [
         { type: "text", text: "Ok" },
         { type: "suggested_prompts", prompts: [FOLLOW_UP] },
       ],
     });
-
-    for (let sent = 0; sent < STORED_MESSAGE_LIMIT; sent++) {
-      await act(() => assistant.sendMessage(`Question ${sent}`));
+    for (let sent = 0; sent < STORED_MESSAGE_LIMIT - 1; sent++) {
+      await assistant.sendMessage(`Question ${sent}`);
     }
+
+    render(<AssistantChat assistant={assistant} />);
+    expect(screen.getByRole("button", { name: FOLLOW_UP })).toBeInTheDocument();
+
+    await act(() => assistant.sendMessage("Last question"));
 
     expect(getInput()).toHaveAttribute("aria-disabled", "true");
     expect(
