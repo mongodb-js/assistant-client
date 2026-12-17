@@ -2,7 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, screen, waitFor } from "@testing-library/react";
 import type { AssistantTool } from "@mongodb-js/assistant-sdk";
 import { AssistantChat } from "./AssistantChat.js";
-import { RESUMED_THINKING_DELAY_MS } from "./AssistantMessageView.js";
+import {
+  RESUMED_THINKING_DELAY_MS,
+  THINKING_ROTATION_INTERVAL_MS,
+} from "./AssistantMessageView.js";
 import { ASSISTANT_NAME } from "./constants.js";
 import { renderWithAssistant } from "./testUtils.js";
 
@@ -83,6 +86,42 @@ describe("AssistantChat shell", () => {
       await advance(RESUMED_THINKING_DELAY_MS);
       expect(screen.getByText(FOUND_IT_RE)).toBeInTheDocument();
       expect(screen.queryByText("Thinking")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("while thinking", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({
+        toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"],
+      });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("rotates the thinking verb at the rotation interval", async () => {
+      const { assistant } = renderWithAssistant({
+        ui: (assistant) => <AssistantChat assistant={assistant} />,
+        respond: () => [{ type: "delay", ms: 60_000 }],
+      });
+      void assistant.sendMessage("Search the docs");
+      const advance = (ms: number) =>
+        act(() => vi.advanceTimersByTimeAsync(ms));
+      await advance(0);
+      await advance(0);
+
+      const getVerb = () =>
+        screen
+          .getByText("Thinking")
+          .parentElement?.querySelector("[aria-hidden='true']")?.textContent;
+      const firstVerb = getVerb();
+      expect(firstVerb).toBeTruthy();
+
+      await advance(THINKING_ROTATION_INTERVAL_MS - 1);
+      expect(getVerb()).toBe(firstVerb);
+      await advance(1);
+      expect(getVerb()).not.toBe(firstVerb);
     });
   });
 

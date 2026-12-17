@@ -95,6 +95,7 @@ const THOUGHT_LABEL = "Thought";
 const MS_PER_SECOND = 1000;
 /** Skips the short pause after the last text, before the response completes. */
 export const RESUMED_THINKING_DELAY_MS = 600;
+export const THINKING_ROTATION_INTERVAL_MS = 2500;
 
 const PROMOTION_SHOWN_EVENT = "Assistant Promotion Shown";
 const PROMOTION_CLICKED_EVENT = "Assistant Promotion Clicked";
@@ -244,6 +245,7 @@ function AssistantResponse<Metadata>({
         <ThinkingBlock
           status={isThinking ? "in_progress" : "completed"}
           label={getThoughtLabel(thinkingSeconds)}
+          rotationInterval={THINKING_ROTATION_INTERVAL_MS}
         >
           {skills.map((skill, index) => (
             <Body key={`${skill.name}_${index}`}>
@@ -276,7 +278,12 @@ function AssistantResponse<Metadata>({
         );
       })}
 
-      {isThinkingAfterText ? <ThinkingBlock status="in_progress" /> : null}
+      {isThinkingAfterText ? (
+        <ThinkingBlock
+          status="in_progress"
+          rotationInterval={THINKING_ROTATION_INTERVAL_MS}
+        />
+      ) : null}
 
       {message.status === "stopped" ? (
         <Description>Response stopped.</Description>
