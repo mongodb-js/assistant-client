@@ -42,11 +42,15 @@ const STORED_MESSAGE_LIMIT = 50;
 const FULL_RE = /conversation is full/;
 const LEARN_MORE = "Learn more";
 const PROMOTION_SHOWN = "Assistant Promotion Shown";
-const CREATE_INDEX_CARD = "Tool call: create_index";
-const NAVIGATE_CARD = "Tool call: navigate";
+const CREATE_INDEX_APPROVAL_CARD = "Approval for create_index";
+const CREATE_INDEX_RUNNING = "Running… create_index";
+const CREATE_INDEX_RAN = "Ran create_index";
+const CREATE_INDEX_FAILED = "Failed to run create_index";
+const NAVIGATE_RAN = "Ran navigate";
 const BILLING_URL = "https://cloud.mongodb.com/v2#/billing";
 const TAKE_ME_TO_BILLING = "Take me to billing";
 const DROP_COLLECTION = "drop_collection";
+const ON_MONGODB = "on mongodb";
 const ATLAS_SEARCH_DOCS_URL = "https://mongodb.com/docs/atlas/atlas-search/";
 
 const names = (events: readonly AssistantEvent[]) =>
@@ -271,7 +275,7 @@ describe("AssistantChat", () => {
 
       typeAndSend("Index orders by customer");
       const card = await screen.findByRole("article", {
-        name: CREATE_INDEX_CARD,
+        name: CREATE_INDEX_APPROVAL_CARD,
       });
       vi.advanceTimersByTime(60_000);
       fireEvent.click(await within(card).findByRole("button", { name: "Run" }));
@@ -343,22 +347,68 @@ describe("AssistantChat", () => {
 
     typeAndSend("Index orders by customer");
     const card = await screen.findByRole("article", {
-      name: CREATE_INDEX_CARD,
+      name: CREATE_INDEX_APPROVAL_CARD,
+    });
+    const progress = screen.getByRole("button", {
+      name: "Awaiting approval… create_index",
     });
     expect(
-      await within(card).findByText("Needs your approval")
+      within(card).getByRole("heading", { name: "Run create_index?" })
     ).toBeInTheDocument();
     expect(within(card).getByText("Request")).toBeInTheDocument();
     expect(execute).not.toHaveBeenCalled();
 
+    const toggle = within(card).getByRole("button", {
+      name: "Details for create_index",
+    });
+    fireEvent.click(toggle);
+    expect(within(card).queryByText("Request")).not.toBeInTheDocument();
+    fireEvent.click(toggle);
     fireEvent.click(within(card).getByRole("button", { name: "Run" }));
 
     expect(await screen.findByText("Index created.")).toBeInTheDocument();
     expect(execute).toHaveBeenCalledOnce();
-    expect(within(card).getByText("Done")).toBeInTheDocument();
+    expect(card).not.toBeInTheDocument();
+    expect(progress).toHaveAccessibleName(CREATE_INDEX_RAN);
+    expect(progress).toHaveAttribute("aria-expanded", "false");
+    expect(progress).toHaveFocus();
+  });
+
+  it("shows a running tool call in progress", async () => {
+    let finish!: () => void;
+    const isFinished = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    renderWithAssistant({
+      ui: (assistant) => <AssistantChat assistant={assistant} />,
+      prepareTurn: () => ({
+        tools: [
+          makeTool({
+            execute: async () => {
+              await isFinished;
+              return { ok: true };
+            },
+          }),
+        ],
+      }),
+      respond: ({ index }) =>
+        index === 0
+          ? [{ type: "function_call", name: "create_index", arguments: {} }]
+          : [{ type: "text", text: "Index created." }],
+    });
+
+    typeAndSend("Create an index");
+
     expect(
-      within(card).getByRole("button", { name: "Details for create_index" })
-    ).toHaveAttribute("aria-expanded", "false");
+      await screen.findByRole("button", { name: CREATE_INDEX_RUNNING })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("article", { name: CREATE_INDEX_APPROVAL_CARD })
+    ).not.toBeInTheDocument();
+    finish();
+    expect(
+      await screen.findByRole("button", { name: CREATE_INDEX_RAN })
+    ).toBeInTheDocument();
   });
 
   it("shows a rejected tool call as rejected", async () => {
@@ -373,14 +423,38 @@ describe("AssistantChat", () => {
 
     typeAndSend("Create an index");
     const card = await screen.findByRole("article", {
-      name: CREATE_INDEX_CARD,
+      name: CREATE_INDEX_APPROVAL_CARD,
     });
     fireEvent.click(
       await within(card).findByRole("button", { name: "Reject" })
     );
 
     expect(await screen.findByText("Okay, I won't.")).toBeInTheDocument();
-    expect(within(card).getByText("Rejected")).toBeInTheDocument();
+    expect(card).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Rejected create_index" })
+    ).toBeInTheDocument();
+  });
+
+  it("shows a stopped tool call as cancelled", async () => {
+    renderWithAssistant({
+      ui: (assistant) => <AssistantChat assistant={assistant} />,
+      prepareTurn: () => ({
+        tools: [makeTool({ execute: () => new Promise(() => undefined) })],
+      }),
+      respond: () => [
+        { type: "function_call", name: "create_index", arguments: {} },
+      ],
+    });
+
+    typeAndSend("Create an index");
+    const progress = await screen.findByRole("button", {
+      name: CREATE_INDEX_RUNNING,
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+
+    expect(await screen.findByText("Response stopped.")).toBeInTheDocument();
+    expect(progress).toHaveAccessibleName("Cancelled create_index");
   });
 
   it("uses custom tool renderers", async () => {
@@ -414,7 +488,7 @@ describe("AssistantChat", () => {
     ).toBeInTheDocument();
     expect(await screen.findByText("Opened billing.")).toBeInTheDocument();
     expect(
-      screen.queryByRole("article", { name: NAVIGATE_CARD })
+      screen.queryByRole("button", { name: NAVIGATE_RAN })
     ).not.toBeInTheDocument();
   });
 
@@ -472,7 +546,7 @@ describe("AssistantChat", () => {
         screen.queryByText("Invoices and payment methods")
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("article", { name: NAVIGATE_CARD })
+        screen.queryByRole("button", { name: NAVIGATE_RAN })
       ).not.toBeInTheDocument();
       expect(fireEvent.click(link)).toBe(false);
       expect(onNavigate).toHaveBeenCalledWith({
@@ -532,11 +606,9 @@ describe("AssistantChat", () => {
       });
 
       typeAndSend(TAKE_ME_TO_BILLING);
-      const card = await screen.findByRole("article", {
-        name: NAVIGATE_CARD,
-      });
-
-      expect(within(card).getByText("Done")).toBeInTheDocument();
+      expect(
+        await screen.findByRole("button", { name: NAVIGATE_RAN })
+      ).toBeInTheDocument();
       expect(within(getConversation()).queryByRole("link")).toBeNull();
     });
   });
@@ -627,7 +699,7 @@ describe("AssistantChat", () => {
     typeAndSend("Run it");
 
     expect(
-      await screen.findByRole("article", { name: "Tool call: constructor" })
+      await screen.findByRole("button", { name: "Failed to run constructor" })
     ).toBeInTheDocument();
     expect(
       await screen.findByText("That tool is unavailable.")
@@ -656,11 +728,13 @@ describe("AssistantChat", () => {
     expect(
       await screen.findByText("I could not create it.")
     ).toBeInTheDocument();
-    const card = screen.getByRole("article", { name: CREATE_INDEX_CARD });
 
-    expect(within(card).getByText("Failed")).toBeInTheDocument();
-    expect(within(card).getByText("Atlas is down")).toBeInTheDocument();
-    expect(within(card).getByText("Request")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: CREATE_INDEX_FAILED })
+    ).toHaveAttribute("aria-expanded", "true");
+    const details = screen.getByRole("group", { name: CREATE_INDEX_FAILED });
+    expect(within(details).getByText("Atlas is down")).toBeInTheDocument();
+    expect(within(details).getByText("Request")).toBeInTheDocument();
   });
 
   it("describes an MCP call with its server and asks before it runs", async () => {
@@ -681,15 +755,26 @@ describe("AssistantChat", () => {
 
     typeAndSend("Drop the carts collection");
     const card = await screen.findByRole("article", {
-      name: `Tool call: ${DROP_COLLECTION}`,
+      name: `Approval for ${DROP_COLLECTION}`,
     });
     expect(
-      await within(card).findByText("mongodb · Needs your approval")
+      screen.getByRole("button", {
+        name: `Awaiting approval… ${DROP_COLLECTION} ${ON_MONGODB}`,
+      })
+    ).toBeInTheDocument();
+    expect(
+      within(card).getByRole("heading", {
+        name: `Run ${DROP_COLLECTION} ${ON_MONGODB}?`,
+      })
     ).toBeInTheDocument();
     fireEvent.click(within(card).getByRole("button", { name: "Run" }));
 
     expect(await screen.findByText("Dropped.")).toBeInTheDocument();
-    expect(within(card).getByText("mongodb · Done")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: `Ran ${DROP_COLLECTION} ${ON_MONGODB}`,
+      })
+    ).toBeInTheDocument();
   });
 
   it("forces skills picked from the / menu", async () => {

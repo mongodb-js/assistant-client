@@ -28,9 +28,11 @@ modal or fullscreen shell. Its props and `toolRenderers` are the ways
 to customize it.
 
 - `toolRenderers` maps a tool name to a component that gets
-  `{ toolCall, message, onApprovalDecision }`. Build it on Via's
-  `ActionCard` so it matches the default card. Reject with a `reason`
-  to tell the model why, for example that Atlas sign-in failed.
+  `{ toolCall, message, onApprovalDecision }`. To match the built-in
+  card that `AssistantChat` shows for tools without a renderer, show
+  progress with Via's `ToolCall` and ask for approval with an
+  `ActionCard`. Reject with a `reason` to tell the model why, for
+  example that Atlas sign-in failed.
 - Client tools that return a `NavigationResult`, such as
   `createNavigationTool`, get `AssistantNavigationCard` by default. MCP
   tools never do; map one to it with

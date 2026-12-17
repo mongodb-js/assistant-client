@@ -104,13 +104,23 @@ test("asks before running an MCP server's destructive tool", async ({
   await ask(page, "Drop the carts collection");
 
   const card = page.getByRole("article", {
-    name: "Tool call: drop-collection",
+    name: "Approval for drop-collection",
   });
-  await expect(card.getByText("mongodb · Needs your approval")).toBeVisible();
+  await expect(
+    card.getByRole("heading", { name: "Run drop-collection on mongodb?" })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Awaiting approval… drop-collection on mongodb",
+    })
+  ).toBeVisible();
   await card.getByRole("button", { name: "Run" }).click();
 
   await expect(page.getByText("Done. Let me know")).toBeVisible();
-  await expect(card.getByText("mongodb · Done")).toBeVisible();
+  await expect(card).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: "Ran drop-collection on mongodb" })
+  ).toBeVisible();
 });
 
 test("offers a page through the navigation tool", async ({ page }) => {

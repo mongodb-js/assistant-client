@@ -35,7 +35,9 @@ const BILLING_LINK: NavigationResult = {
   title: BILLING_TITLE,
 };
 const NAVIGATE_TOOL = "navigate";
-const NAVIGATE_CARD = `Tool call: ${NAVIGATE_TOOL}`;
+const NAVIGATE_APPROVAL_CARD = `Approval for ${NAVIGATE_TOOL}`;
+const NAVIGATE_RAN = `Ran ${NAVIGATE_TOOL}`;
+const ON_ATLAS = "on atlas";
 const SCHEMA_SKILL = "mongodb-schema-design";
 const SCHEMA_SKILL_RE = /mongodb-schema-design/;
 const SCHEMA_SKILL_URL =
@@ -469,7 +471,7 @@ describe("links", () => {
       });
 
       expect(
-        await screen.findByRole("article", { name: NAVIGATE_CARD })
+        await screen.findByRole("button", { name: NAVIGATE_RAN })
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: BILLING_TITLE })
@@ -481,7 +483,7 @@ describe("links", () => {
 
       expect(await screen.findByText("Here you go.")).toBeInTheDocument();
       expect(
-        screen.getByRole("article", { name: NAVIGATE_CARD })
+        screen.getByRole("button", { name: `${NAVIGATE_RAN} ${ON_ATLAS}` })
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: BILLING_TITLE })
@@ -513,7 +515,9 @@ describe("links", () => {
 
       expect(await screen.findByText("Here you go.")).toBeInTheDocument();
       expect(
-        screen.getByRole("article", { name: NAVIGATE_CARD })
+        screen.getByRole("button", {
+          name: `Failed to run ${NAVIGATE_TOOL} ${ON_ATLAS}`,
+        })
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("link", { name: BILLING_TITLE })
@@ -527,7 +531,9 @@ describe("links", () => {
         toolRenderers: { [NAVIGATE_TOOL]: AssistantNavigationCard },
       });
 
-      const card = await screen.findByRole("article", { name: NAVIGATE_CARD });
+      const card = await screen.findByRole("article", {
+        name: NAVIGATE_APPROVAL_CARD,
+      });
       fireEvent.click(within(card).getByRole("button", { name: "Run" }));
 
       expect(
