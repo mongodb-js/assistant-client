@@ -1,5 +1,12 @@
 # @mongodb-js/assistant-sdk
 
+## 0.1.3
+
+### Patch Changes
+
+- ddb8545: Trim the README and point to the new Assistant SDK and UI docs site. Document each telemetry event and field in JSDoc. No behavior change.
+- 92bfda1: Strip trailing slashes from `baseUrl` without a regular expression, so a URL with many slashes can't slow it down. No behavior change.
+
 ## 0.1.2
 
 ### Patch Changes

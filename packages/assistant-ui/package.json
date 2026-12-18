@@ -1,6 +1,6 @@
 {
   "name": "@mongodb-js/assistant-ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "React UI for the MongoDB Assistant, built on the MongoDB Assistant SDK.",
   "author": "MongoDB, Inc.",
   "license": "UNLICENSED",

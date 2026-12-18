@@ -1,5 +1,19 @@
 # @mongodb-js/assistant-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 0f8d064: Require `@via-ds/components` 0.26. Hosts must upgrade Via to match. Thinking verbs now rotate every 2.5 seconds.
+- dc536cb: Show tool call progress with Via's `ToolCall`: a spinner while a call waits for approval or runs, a warning when it fails, and "Ran", "Rejected", or "Cancelled" before the tool name once it settles. A call that needs approval also gets an `ActionCard` asking "Run <name>?" (or "Run <name> on <server>?") with Reject and Run, which goes away once decided. Every call is still an `article` labeled "Tool call: <name>". The approval card inside it is labeled "Approval for <name>". Calls with nothing to show can't be expanded.
+
+### Patch Changes
+
+- 67e9557: `AssistantNavigationCard` no longer shows a link result's `description`. The model's reply already says what the page is for, so the card shows only the link. Choice options still show their `detail`.
+- ddb8545: Trim the README and point to the new Assistant SDK and UI docs site. Document each telemetry event and field in JSDoc. No behavior change.
+- 00b1cc0: Speed up the Playwright e2e tests on CI. Test-only change with no behavior change.
+- 8a81e8a: Stop the conversation-full follow-ups test from timing out on CI. Test-only change with no behavior change.
+
 ## 0.2.0
 
 ### Minor Changes

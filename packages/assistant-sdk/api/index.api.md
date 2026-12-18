@@ -870,7 +870,7 @@ const ResponseStreamEventSchema: z.ZodUnion<readonly [z.ZodObject<{
 export const SDK_PACKAGE_NAME = "@mongodb-js/assistant-sdk";
 
 // @public
-export const SDK_VERSION = "0.1.2";
+export const SDK_VERSION = "0.1.3";
 
 // @public
 export type SearchContentFilters = z.infer<typeof SearchContentFiltersSchema>;
