@@ -1,5 +1,11 @@
 # @mongodb-js/assistant-ui
 
+## 0.3.1
+
+### Patch Changes
+
+- dd7a2a4: Support Node 22 and npm 10. `engines` is now `node >=22` and `npm >=10`, so installs with `engine-strict` no longer fail outside Node 24 and npm 11.
+
 ## 0.3.0
 
 ### Minor Changes

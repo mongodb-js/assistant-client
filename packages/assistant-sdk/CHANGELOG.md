@@ -1,5 +1,11 @@
 # @mongodb-js/assistant-sdk
 
+## 0.1.4
+
+### Patch Changes
+
+- dd7a2a4: Support Node 22 and npm 10. `engines` is now `node >=22` and `npm >=10`, so installs with `engine-strict` no longer fail outside Node 24 and npm 11.
+
 ## 0.1.3
 
 ### Patch Changes
