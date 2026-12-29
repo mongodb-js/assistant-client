@@ -91,7 +91,7 @@ the docs site.
 ## Requirements
 
 The SDK uses ES2023 built-ins such as `Array.prototype.findLast`, so it
-needs Chrome 97, Firefox 104, Safari 15.4 or Node 18 and later.
+needs Chrome 97, Firefox 104, Safari 15.4 or Node 22 and later.
 
 ## Testing
 

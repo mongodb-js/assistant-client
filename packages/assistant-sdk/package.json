@@ -5,8 +5,8 @@
   "author": "MongoDB, Inc.",
   "license": "UNLICENSED",
   "engines": {
-    "node": "24",
-    "npm": "11"
+    "node": ">=22",
+    "npm": ">=10"
   },
   "keywords": [
     "mongodb",

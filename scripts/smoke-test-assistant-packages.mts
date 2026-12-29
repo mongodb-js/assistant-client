@@ -278,6 +278,7 @@ async function main() {
       command: "npm",
       args: [
         "install",
+        "--engine-strict",
         ...tarballs,
         `typescript@${TYPESCRIPT_VERSION}`,
         `@modelcontextprotocol/sdk@${MCP_SDK_VERSION}`,
